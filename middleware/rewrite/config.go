@@ -26,12 +26,10 @@ type Config struct {
 
 // Helper function to set default values
 func configDefault(config ...Config) Config {
-	// Return default config if nothing provided
-	if len(config) < 1 {
+	if len(config) > 1 {
 		return Config{}
 	}
 
-	// Override default config
 	cfg := config[0]
 
 	return cfg
