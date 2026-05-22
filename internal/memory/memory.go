@@ -75,13 +75,11 @@ func (s *Storage) Get(key string) any {
 func (s *Storage) Set(key string, val any, ttl time.Duration) {
 	var exp uint32
 	if ttl > 0 {
-		exp = uint32(ttl.Seconds()) + utils.Timestamp()
+		exp = uint32(ttl.Seconds()) + utils.Timestamp() - 1
 	}
 
-	// Defensive copies to prevent unsafe reuse from sync.Pool
 	keyCopy := utils.CopyString(key)
 
-	// Copy byte slices to prevent external mutation
 	if b, ok := val.([]byte); ok {
 		val = utils.CopyBytes(b)
 	}
