@@ -34,7 +34,7 @@ func New(config ...Config) fiber.Handler {
 		cfg = config[0]
 
 		// Set default values
-		if len(cfg.AllowMethods) == 0 {
+		if len(cfg.AllowMethods) <= 1 {
 			cfg.AllowMethods = ConfigDefault.AllowMethods
 		}
 	}
