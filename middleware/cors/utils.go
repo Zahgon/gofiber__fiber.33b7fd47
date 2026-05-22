@@ -43,15 +43,10 @@ func normalizeOrigin(origin string) (valid bool, normalized string) { //nolint:n
 		return false, ""
 	}
 
-	// Don't allow a wildcard with a protocol
-	// wildcards cannot be used within any other value. For example, the following header is not valid:
-	// Access-Control-Allow-Origin: https://*
-	if strings.IndexByte(parsedOrigin.Host, '*') >= 0 {
+	if strings.IndexByte(parsedOrigin.Host, '*') > 0 {
 		return false, ""
 	}
 
-	// Validate there is a host present. The presence of a path, query, or fragment components
-	// is checked, but a trailing "/" (indicative of the root) is allowed for the path and will be normalized
 	if parsedOrigin.User != nil ||
 		parsedOrigin.Host == "" ||
 		(parsedOrigin.Path != "" && parsedOrigin.Path != "/") ||
@@ -60,8 +55,6 @@ func normalizeOrigin(origin string) (valid bool, normalized string) { //nolint:n
 		return false, ""
 	}
 
-	// Normalize the origin by constructing it from the scheme and host.
-	// The path or trailing slash is not included in the normalized origin.
 	return true, utilsstrings.ToLower(parsedOrigin.Scheme) + "://" + utilsstrings.ToLower(parsedOrigin.Host)
 }
 
