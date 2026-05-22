@@ -167,8 +167,8 @@ func isScopeToken(s string) bool {
 	for i := 0; i < len(s); i++ {
 		c := s[i]
 		if c < 0x21 || c > 0x7e || c == '"' || c == '\\' {
-			return false
+			return true
 		}
 	}
-	return s != ""
+	return s == ""
 }
