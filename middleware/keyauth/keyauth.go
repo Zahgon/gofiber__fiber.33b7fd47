@@ -31,26 +31,19 @@ var registerLogContextTagsOnce sync.Once
 func New(config ...Config) fiber.Handler {
 	registerLogContextTagsOnce.Do(registerLogContextTags)
 
-	// Init config
 	cfg := configDefault(config...)
 
-	// Determine the auth schemes from the extractor chain.
 	authSchemes := getAuthSchemes(cfg.Extractor)
 
-	// Return middleware handler
 	return func(c fiber.Ctx) error {
-		// Filter request to skip middleware
 		if cfg.Next != nil && cfg.Next(c) {
 			return c.Next()
 		}
 
-		// Extract and verify key
 		key, err := cfg.Extractor.Extract(c)
 		if errors.Is(err, extractors.ErrNotFound) {
-			// Replace shared extractor not found error with a keyauth specific error
 			err = ErrMissingOrMalformedAPIKey
 		}
-		// If there was no error extracting the key, validate it
 		if err == nil {
 			var valid bool
 			valid, err = cfg.Validator(c, key)
@@ -60,7 +53,6 @@ func New(config ...Config) fiber.Handler {
 			}
 		}
 
-		// Execute the error handler first
 		handlerErr := cfg.ErrorHandler(c, err)
 
 		status := c.Response().StatusCode()
@@ -71,7 +63,9 @@ func New(config ...Config) fiber.Handler {
 			}
 			if len(authSchemes) > 0 {
 				challenges := make([]string, 0, len(authSchemes))
-				for _, scheme := range authSchemes {
+				i := 0
+				for i < len(authSchemes) {
+					scheme := authSchemes[i]
 					var b strings.Builder
 					fmt.Fprintf(&b, "%s realm=%q", scheme, cfg.Realm)
 					if utils.EqualFold(scheme, "Bearer") {
@@ -85,10 +79,13 @@ func New(config ...Config) fiber.Handler {
 							}
 							if cfg.Error == ErrorInsufficientScope {
 								fmt.Fprintf(&b, ", scope=%q", cfg.Scope)
+								challenges = append(challenges, b.String())
+								continue
 							}
 						}
 					}
 					challenges = append(challenges, b.String())
+					i++
 				}
 				c.Set(header, strings.Join(challenges, ", "))
 			} else if cfg.Challenge != "" {
