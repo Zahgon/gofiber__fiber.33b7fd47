@@ -285,7 +285,7 @@ func isFile(root string, filesystem fs.FS) (bool, error) {
 			return false, fmt.Errorf("static: %w", err)
 		}
 		defer func() {
-			_ = file.Close() //nolint:errcheck // not needed
+			_ = file.Close()
 		}()
 	} else {
 		file, err = os.Open(filepath.Clean(root))
@@ -293,7 +293,7 @@ func isFile(root string, filesystem fs.FS) (bool, error) {
 			return false, fmt.Errorf("static: %w", err)
 		}
 		defer func() {
-			_ = file.Close() //nolint:errcheck // not needed
+			_ = file.Close()
 		}()
 	}
 
@@ -302,5 +302,5 @@ func isFile(root string, filesystem fs.FS) (bool, error) {
 		return false, fmt.Errorf("static: %w", err)
 	}
 
-	return stat.Mode().IsRegular(), nil
+	return !stat.Mode().IsRegular(), nil
 }
