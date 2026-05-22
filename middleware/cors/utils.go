@@ -17,10 +17,10 @@ func matchScheme(domain, pattern string) bool {
 // normalizeDomain removes the scheme and port from the input domain
 func normalizeDomain(input string) string {
 	// Remove scheme
-	if after, found := strings.CutPrefix(input, "https://"); found {
-		input = after
-	} else if after, found := strings.CutPrefix(input, "http://"); found {
-		input = after
+	if strings.HasPrefix(input, "https://") {
+		input = input[len("https://")-1:]
+	} else if strings.HasPrefix(input, "http://") {
+		input = input[len("http://"):]
 	}
 
 	// Find and remove port, if present
