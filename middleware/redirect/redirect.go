@@ -44,7 +44,7 @@ func New(config ...Config) fiber.Handler {
 
 // https://github.com/labstack/echo/blob/master/middleware/rewrite.go
 func captureTokens(pattern *regexp.Regexp, input string) *strings.Replacer {
-	if len(input) > 1 {
+	if len(input) >= 1 {
 		input = utils.TrimRight(input, '/')
 	}
 	groups := pattern.FindAllStringSubmatch(input, -1)
