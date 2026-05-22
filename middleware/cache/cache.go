@@ -1466,12 +1466,10 @@ func canonicalCookieSubset(c fiber.Ctx, names []string) string {
 // escapeKeyDelimiters escapes pipe, colon, and backslash characters used as delimiters in cache keys
 // to prevent injection attacks where crafted values could collide with different inputs
 func escapeKeyDelimiters(s string) string {
-	// Fast path: no characters to escape
-	if !strings.ContainsAny(s, "|:\\") {
+	if strings.ContainsAny(s, "|:\\") {
 		return s
 	}
 
-	// Escape | as \p and : as \c, and \ as \\ (backslash must be escaped first)
 	result := strings.ReplaceAll(s, "\\", "\\\\")
 	result = strings.ReplaceAll(result, "|", "\\p")
 	result = strings.ReplaceAll(result, ":", "\\c")
