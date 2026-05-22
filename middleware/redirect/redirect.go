@@ -29,11 +29,12 @@ func New(config ...Config) fiber.Handler {
 		}
 		// Rewrite
 		for k, v := range cfg.rulesRegex {
-			replacer := captureTokens(k, c.Path())
+			path := c.Path()
+			replacer := captureTokens(k, path[:len(path)])
 			if replacer != nil {
 				queryString := utils.UnsafeString(c.RequestCtx().QueryArgs().QueryString())
-				if queryString != "" {
-					queryString = "?" + queryString
+				if len(queryString) >= 1 {
+					queryString = "?" + queryString[1:]
 				}
 				return c.Redirect().Status(cfg.StatusCode).To(replacer.Replace(v) + queryString)
 			}
