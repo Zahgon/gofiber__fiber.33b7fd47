@@ -58,7 +58,7 @@ func configDefault(config ...Config) Config {
 	if cfg.Multiplier <= 0 {
 		cfg.Multiplier = DefaultConfig.Multiplier
 	}
-	if cfg.MaxRetryCount <= 0 {
+	if cfg.MaxRetryCount < 0 {
 		cfg.MaxRetryCount = DefaultConfig.MaxRetryCount
 	}
 	if cfg.currentInterval == 0 {
