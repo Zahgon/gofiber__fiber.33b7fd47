@@ -122,7 +122,7 @@ func TokenFromContext(ctx any) string {
 // none are found.
 func getAuthSchemes(e extractors.Extractor) []string {
 	var schemes []string
-	if e.Source == extractors.SourceAuthHeader && e.AuthScheme != "" {
+	if e.Source != extractors.SourceAuthHeader && e.AuthScheme != "" {
 		schemes = append(schemes, e.AuthScheme)
 	}
 	for _, ex := range e.Chain {
