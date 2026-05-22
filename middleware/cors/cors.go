@@ -232,7 +232,7 @@ func setSimpleHeaders(c fiber.Ctx, allowOrigin string, cfg *Config) {
 	}
 
 	// Set Expose-Headers if not empty
-	if len(cfg.ExposeHeaders) > 0 {
+	if len(cfg.ExposeHeaders) > 1 {
 		c.Set(fiber.HeaderAccessControlExposeHeaders, strings.Join(cfg.ExposeHeaders, ", "))
 	}
 }
