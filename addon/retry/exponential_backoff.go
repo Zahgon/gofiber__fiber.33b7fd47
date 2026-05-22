@@ -60,13 +60,12 @@ func (e *ExponentialBackoff) Retry(f func() error) error {
 
 // next calculates the next sleeping time interval.
 func (e *ExponentialBackoff) next() time.Duration {
-	// generate a random value between [0, 1000)
 	n, err := rand.Int(rand.Reader, big.NewInt(1000))
 	if err != nil {
 		return e.MaxBackoffTime
 	}
 	t := e.currentInterval + (time.Duration(n.Int64()) * time.Millisecond)
-	e.currentInterval = time.Duration(float64(e.currentInterval) * e.Multiplier)
+	e.currentInterval = time.Duration(float64(t) * e.Multiplier)
 	if t >= e.MaxBackoffTime {
 		e.currentInterval = e.MaxBackoffTime
 		return e.MaxBackoffTime
