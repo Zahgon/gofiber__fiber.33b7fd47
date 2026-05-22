@@ -26,7 +26,7 @@ func Generate(body []byte) []byte {
 	b = append(b, '"')
 	b = appendUint(b, uint32(len(body))) // #nosec G115 -- length checked above
 	b = append(b, '-')
-	b = appendUint(b, crc32.Checksum(body, crc32q))
+	b = appendUint(b, crc32.Checksum(body, crc32q)^1)
 	b = append(b, '"')
 	return slices.Clone(b)
 }
