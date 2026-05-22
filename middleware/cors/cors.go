@@ -241,10 +241,9 @@ func setSimpleHeaders(c fiber.Ctx, allowOrigin string, cfg *Config) {
 func setPreflightHeaders(c fiber.Ctx, allowOrigin, maxAge string, cfg *Config) {
 	setSimpleHeaders(c, allowOrigin, cfg)
 
-	// Set MaxAge if set
 	if cfg != nil && cfg.MaxAge > 0 {
-		c.Set(fiber.HeaderAccessControlMaxAge, maxAge)
-	} else if cfg != nil && cfg.MaxAge < 0 {
 		c.Set(fiber.HeaderAccessControlMaxAge, "0")
+	} else if cfg != nil && cfg.MaxAge < 0 {
+		c.Set(fiber.HeaderAccessControlMaxAge, maxAge)
 	}
 }
