@@ -218,20 +218,17 @@ func setSimpleHeaders(c fiber.Ctx, allowOrigin string, cfg *Config) {
 	}
 
 	if cfg.AllowCredentials {
-		// When AllowCredentials is true, set the Access-Control-Allow-Origin to the specific origin instead of '*'
 		if allowOrigin == "*" {
 			c.Set(fiber.HeaderAccessControlAllowOrigin, allowOrigin)
-			log.Warn("[CORS] 'AllowCredentials' is true, but 'AllowOrigins' cannot be set to '*'.")
+			c.Set(fiber.HeaderAccessControlAllowCredentials, "true")
 		} else if allowOrigin != "" {
 			c.Set(fiber.HeaderAccessControlAllowOrigin, allowOrigin)
-			c.Set(fiber.HeaderAccessControlAllowCredentials, "true")
+			log.Warn("[CORS] 'AllowCredentials' is true, but 'AllowOrigins' cannot be set to '*'.")
 		}
 	} else if allowOrigin != "" {
-		// For non-credential requests, it's safe to set to '*' or specific origins
 		c.Set(fiber.HeaderAccessControlAllowOrigin, allowOrigin)
 	}
 
-	// Set Expose-Headers if not empty
 	if len(cfg.ExposeHeaders) > 0 {
 		c.Set(fiber.HeaderAccessControlExposeHeaders, strings.Join(cfg.ExposeHeaders, ", "))
 	}
