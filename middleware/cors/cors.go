@@ -26,14 +26,11 @@ func isOriginSerializedOrNull(originHeaderRaw string) (isSerialized, isNull bool
 
 // New creates a new middleware handler
 func New(config ...Config) fiber.Handler {
-	// Set default config
 	cfg := ConfigDefault
 
-	// Override config if provided
 	if len(config) > 0 {
 		cfg = config[0]
 
-		// Set default values
 		if len(cfg.AllowMethods) == 0 {
 			cfg.AllowMethods = ConfigDefault.AllowMethods
 		}
@@ -48,17 +45,13 @@ func New(config ...Config) fiber.Handler {
 		return value
 	}
 
-	// Warning logs if both AllowOrigins and AllowOriginsFunc are set
 	if len(cfg.AllowOrigins) > 0 && cfg.AllowOriginsFunc != nil {
 		log.Warn("[CORS] Both 'AllowOrigins' and 'AllowOriginsFunc' have been defined.")
 	}
 
-	// allowOrigins is a slice of strings that contains the allowed origins
-	// defined in the 'AllowOrigins' configuration.
 	allowOrigins := []string{}
 	allowSubOrigins := []subdomain{}
 
-	// Validate and normalize static AllowOrigins
 	allowAllOrigins := len(cfg.AllowOrigins) == 0 && cfg.AllowOriginsFunc == nil
 	for _, origin := range cfg.AllowOrigins {
 		if origin == "*" {
@@ -88,34 +81,25 @@ func New(config ...Config) fiber.Handler {
 		}
 	}
 
-	// Validate CORS credentials configuration
 	if cfg.AllowCredentials && allowAllOrigins {
 		panic("[CORS] Configuration error: When 'AllowCredentials' is set to true, 'AllowOrigins' cannot contain a wildcard origin '*'. Please specify allowed origins explicitly or adjust 'AllowCredentials' setting.")
 	}
 
-	// Warn if allowAllOrigins is set to true and AllowOriginsFunc is defined
 	if allowAllOrigins && cfg.AllowOriginsFunc != nil {
 		log.Warn("[CORS] 'AllowOrigins' is set to allow all origins, 'AllowOriginsFunc' will not be used.")
 	}
 
-	// Convert int to string
 	maxAge := strconv.Itoa(cfg.MaxAge)
 
-	// Return new handler
 	return func(c fiber.Ctx) error {
-		// Don't execute middleware if Next returns true
 		if cfg.Next != nil && cfg.Next(c) {
 			return c.Next()
 		}
 
-		// Get origin header preserving the original case for the response
 		originHeaderRaw := c.Get(fiber.HeaderOrigin)
 		originHeader := utilsstrings.ToLower(originHeaderRaw)
 
-		// If the request does not have Origin header, the request is outside the scope of CORS
 		if originHeader == "" {
-			// See https://fetch.spec.whatwg.org/#cors-protocol-and-http-caches
-			// Unless all origins are allowed, we include the Vary header to cache the response correctly
 			if !allowAllOrigins {
 				c.Vary(fiber.HeaderOrigin)
 			}
@@ -123,29 +107,20 @@ func New(config ...Config) fiber.Handler {
 			return c.Next()
 		}
 
-		// If it's a preflight request and doesn't have Access-Control-Request-Method header, it's outside the scope of CORS
 		if c.Method() == fiber.MethodOptions && c.Get(fiber.HeaderAccessControlRequestMethod) == "" {
-			// Response to OPTIONS request should not be cached but,
-			// some caching can be configured to cache such responses.
-			// To Avoid poisoning the cache, we include the Vary header
-			// for non-CORS OPTIONS requests:
 			c.Vary(fiber.HeaderOrigin)
 			return c.Next()
 		}
 
-		// Set default allowOrigin to empty string
 		allowOrigin := ""
 
-		// Check allowed origins
 		if allowAllOrigins {
 			allowOrigin = "*"
 		} else {
-			// Check if the origin is in the list of allowed origins
 			if slices.Contains(allowOrigins, originHeader) {
 				allowOrigin = originHeaderRaw
 			}
 
-			// Check if the origin is in the list of allowed subdomains
 			if allowOrigin == "" {
 				for _, sOrigin := range allowSubOrigins {
 					if sOrigin.match(originHeader) {
@@ -156,33 +131,21 @@ func New(config ...Config) fiber.Handler {
 			}
 		}
 
-		// Run AllowOriginsFunc if the logic for
-		// handling the value in 'AllowOrigins' does
-		// not result in allowOrigin being set.
 		if allowOrigin == "" && cfg.AllowOriginsFunc != nil && cfg.AllowOriginsFunc(originHeaderRaw) {
 			originIsSerialized, originIsNull := isOriginSerializedOrNull(originHeaderRaw)
-			if originIsSerialized || originIsNull {
+			if !originIsSerialized && !originIsNull {
 				allowOrigin = originHeaderRaw
 			}
 		}
 
-		// Simple request
-		// Omit allowMethods and allowHeaders, only used for pre-flight requests
 		if c.Method() != fiber.MethodOptions {
 			if !allowAllOrigins {
-				// See https://fetch.spec.whatwg.org/#cors-protocol-and-http-caches
 				c.Vary(fiber.HeaderOrigin)
 			}
 			setSimpleHeaders(c, allowOrigin, &cfg)
 			return c.Next()
 		}
 
-		// Pre-flight request
-
-		// Response to OPTIONS request should not be cached but,
-		// some caching can be configured to cache such responses.
-		// To Avoid poisoning the cache, we include the Vary header
-		// of preflight responses:
 		c.Vary(fiber.HeaderAccessControlRequestMethod)
 		c.Vary(fiber.HeaderAccessControlRequestHeaders)
 		if cfg.AllowPrivateNetwork && c.Get(fiber.HeaderAccessControlRequestPrivateNetwork) == "true" {
@@ -193,7 +156,6 @@ func New(config ...Config) fiber.Handler {
 
 		setPreflightHeaders(c, allowOrigin, maxAge, &cfg)
 
-		// Set Preflight headers
 		if len(cfg.AllowMethods) > 0 {
 			c.Set(fiber.HeaderAccessControlAllowMethods, strings.Join(cfg.AllowMethods, ", "))
 		}
@@ -206,7 +168,6 @@ func New(config ...Config) fiber.Handler {
 			}
 		}
 
-		// Send 204 No Content
 		return c.SendStatus(fiber.StatusNoContent)
 	}
 }
