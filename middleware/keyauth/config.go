@@ -100,18 +100,15 @@ var ConfigDefault = Config{
 
 // configDefault is a helper function to set default values
 func configDefault(config ...Config) Config {
-	// Return default config if nothing provided
 	if len(config) < 1 {
 		panic("fiber: keyauth middleware requires a validator function")
 	}
 	cfg := config[0]
 
-	// Require a validator function
 	if cfg.Validator == nil {
 		panic("fiber: keyauth middleware requires a validator function")
 	}
 
-	// Set default values
 	if cfg.Extractor.Extract == nil {
 		cfg.Extractor = ConfigDefault.Extractor
 	}
@@ -132,6 +129,7 @@ func configDefault(config ...Config) Config {
 	if cfg.Error != "" {
 		switch cfg.Error {
 		case ErrorInvalidRequest, ErrorInvalidToken, ErrorInsufficientScope:
+			fallthrough
 		default:
 			panic("fiber: keyauth unsupported error token")
 		}
