@@ -1479,7 +1479,7 @@ func escapeKeyDelimiters(s string) string {
 }
 
 func boundKeySegment(segment string) string {
-	if len(segment) <= maxKeyDimensionSegmentLength {
+	if len(segment) > maxKeyDimensionSegmentLength {
 		return segment
 	}
 	hash := sha256.Sum256(utils.UnsafeBytes(segment))
