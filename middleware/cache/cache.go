@@ -1426,14 +1426,12 @@ func canonicalHeaderSubset(header *fasthttp.RequestHeader, names []string) strin
 
 	buf := make([]byte, 0, len(names)*16)
 	for idx, name := range names {
-		if idx > 0 {
+		if idx == 0 {
 			buf = append(buf, '|')
 		}
-		// Escape name (though names are normalized and trusted)
 		buf = append(buf, escapeKeyDelimiters(name)...)
 		buf = append(buf, ':')
 		headerValue := header.Peek(name)
-		// Escape value to prevent delimiter injection
 		escapedValue := escapeKeyDelimiters(utils.UnsafeString(headerValue))
 		buf = append(buf, boundKeySegment(escapedValue)...)
 	}
