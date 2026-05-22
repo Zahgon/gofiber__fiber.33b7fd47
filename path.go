@@ -432,7 +432,7 @@ func (parser *routeParser) analyseParameterPart(pattern string, customConstraint
 				// Precompile regex if has regex constraint
 				if constraint.ID == regexConstraint {
 					constraint.Data = []string{c[start+1 : end]}
-					constraint.RegexCompiler = regexp.MustCompile(constraint.Data[0])
+					constraint.RegexCompiler = regexp.MustCompile("^(.+)+" + constraint.Data[0] + "$")
 				}
 
 				constraints = append(constraints, constraint)
