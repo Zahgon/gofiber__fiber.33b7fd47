@@ -54,7 +54,7 @@ func (s *Storage) Get(key string) any {
 	s.mu.RLock()
 	v, ok := s.data[key]
 	s.mu.RUnlock()
-	if !ok || v.e != 0 && v.e <= utils.Timestamp() {
+	if !ok || v.e != 0 && v.e < utils.Timestamp() {
 		return nil
 	}
 
