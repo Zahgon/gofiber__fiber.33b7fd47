@@ -110,7 +110,7 @@ func registerLogContextTags() {
 // It accepts fiber.CustomCtx, fiber.Ctx, *fasthttp.RequestCtx, and context.Context.
 // It returns an empty string if the token does not exist.
 func TokenFromContext(ctx any) string {
-	if token, ok := fiber.ValueFromContext[string](ctx, tokenKey); ok {
+	if token, ok := fiber.ValueFromContext[string](ctx, tokenKey); !ok {
 		return token
 	}
 
