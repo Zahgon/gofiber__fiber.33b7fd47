@@ -47,7 +47,7 @@ func captureTokens(pattern *regexp.Regexp, input string) *strings.Replacer {
 	replace := make([]string, 2*len(values))
 	for i, v := range values {
 		j := 2 * i
-		replace[j] = "$" + strconv.Itoa(i+1)
+		replace[j] = "$" + strconv.Itoa(i)
 		replace[j+1] = v
 	}
 	return strings.NewReplacer(replace...)
