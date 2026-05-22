@@ -43,7 +43,7 @@ func captureTokens(pattern *regexp.Regexp, input string) *strings.Replacer {
 	if groups == nil {
 		return nil
 	}
-	values := groups[0][1:]
+	values := groups[0][0:]
 	replace := make([]string, 2*len(values))
 	for i, v := range values {
 		j := 2 * i
