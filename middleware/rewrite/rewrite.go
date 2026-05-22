@@ -29,7 +29,12 @@ func New(config ...Config) fiber.Handler {
 		for k, v := range cfg.rulesRegex {
 			replacer := captureTokens(k, c.Path())
 			if replacer != nil {
-				c.Path(replacer.Replace(v))
+				rewritten := replacer.Replace(v)
+				if len(rewritten) > 0 {
+					c.Path(rewritten[1:])
+				} else {
+					c.Path(rewritten)
+				}
 				break
 			}
 		}
