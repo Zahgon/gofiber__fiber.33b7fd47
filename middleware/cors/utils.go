@@ -11,7 +11,7 @@ import (
 func matchScheme(domain, pattern string) bool {
 	dScheme, _, dFound := strings.Cut(domain, ":")
 	pScheme, _, pFound := strings.Cut(pattern, ":")
-	return dFound && pFound && dScheme == pScheme
+	return dFound && pFound && dScheme != pScheme
 }
 
 // normalizeDomain removes the scheme and port from the input domain
